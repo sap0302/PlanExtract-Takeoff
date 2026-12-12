@@ -24,8 +24,8 @@ interface DataTableProps<TData, TValue> {
   getRowId?: (row: TData) => string;
   /**
    * Optional per-row class name. Returns a CSS class string to apply to
-   * the <tr>. Use for highlighting status rows (e.g. yellow for Tier 3
-   * placeholder rows that need manual measurement).
+   * the <tr>. Use for highlighting status rows (e.g. yellow for rows that
+   * still need a measurement).
    */
   getRowClassName?: (row: TData) => string | undefined;
 }

@@ -90,26 +90,6 @@ interface SheetListSidebarProps {
     label: string;
     color: string;
   } | null;
-  /** Every AI-found item, surfaced as its own row on its source page — rows
-   * needing manual measurement get the amber "Measure" treatment and start
-   * the targetItem/promotion flow on click; already-quantified rows are a
-   * plain reference you can click to jump to that page. */
-  aiPendingItems?: AiPendingItem[];
-  onAiItemSelect?: (item: AiPendingItem) => void;
-}
-
-export interface AiPendingItem {
-  id: string;
-  name: string;
-  originalName: string;
-  measurementType: "area" | "count" | "linear";
-  system: "water" | "storm_drain" | "wastewater" | "other";
-  unit: string;
-  quantity: number;
-  sourceSheetId: string | null;
-  evidence: string | null;
-  needsMeasurement: boolean;
-  page: number;
 }
 
 export const MEASUREMENT_DRAG_MIME = "application/x-planextract-measurement";
@@ -127,8 +107,6 @@ export function SheetListSidebar({
   onMeasurementDropOnPage,
   isPageCalibrated,
   pendingPlaceholder,
-  aiPendingItems,
-  onAiItemSelect,
 }: SheetListSidebarProps) {
   const pages = Array.from({ length: Math.max(pageCount, 0) }, (_, i) => i + 1);
   const baseName = extractionName.replace(/\.pdf$/i, "");
@@ -184,7 +162,6 @@ export function SheetListSidebar({
         const pageMeasurements = measurements.filter((m) => m.page === p && m.label !== "Scale Reference");
         const isCollapsed = collapsed.has(p);
         const showPending = pendingPlaceholder && pendingPlaceholder.page === p;
-        const pageAiItems = (aiPendingItems ?? []).filter((it) => it.page === p);
 
         // Measurements sharing a name and type collapse into one row with the
         // combined quantity — several runs of "18 inch RCP" read as a single
@@ -250,7 +227,7 @@ export function SheetListSidebar({
                 className="shrink-0 p-0.5 text-muted-foreground hover:text-foreground"
                 title={isCollapsed ? "Expand" : "Collapse"}
               >
-                {pageMeasurements.length > 0 || showPending || pageAiItems.length > 0 ? (
+                {pageMeasurements.length > 0 || showPending ? (
                   isCollapsed ? (
                     <ChevronRight className="w-3.5 h-3.5" />
                   ) : (
@@ -281,7 +258,7 @@ export function SheetListSidebar({
 
             {/* Measurements taken on this page — matches PlanSwift's nested
                 "Pages, Bookmarks" tree where each takeoff row sits under its sheet. */}
-            {(pageMeasurements.length > 0 || showPending || pageAiItems.length > 0) && !isCollapsed && (
+            {(pageMeasurements.length > 0 || showPending) && !isCollapsed && (
               <div className="pb-1">
                 {showPending && pendingPlaceholder && (
                   <div
@@ -294,38 +271,6 @@ export function SheetListSidebar({
                     <span className="shrink-0">Drawing…</span>
                   </div>
                 )}
-                {pageAiItems.map((item) => (
-                  <button
-                    key={`${item.id}-${item.page}`}
-                    onClick={() => {
-                      onPageSelect(p);
-                      onAiItemSelect?.(item);
-                    }}
-                    className={`flex items-center gap-2 w-full text-left pl-8 pr-2 py-0.5 leading-tight text-sm truncate transition-colors ${
-                      item.needsMeasurement
-                        ? "bg-amber-50 hover:bg-amber-100 text-amber-900"
-                        : "hover:bg-muted text-foreground"
-                    }`}
-                    title={
-                      item.needsMeasurement
-                        ? `${item.name} — AI-found, needs manual measurement`
-                        : `${item.name} — AI-found (${item.quantity} ${item.unit})`
-                    }
-                  >
-                    <span
-                      className={`w-2 h-2 rounded-full shrink-0 ${item.needsMeasurement ? "bg-amber-500" : "bg-transparent"}`}
-                    />
-                    <TypeIcon type={item.measurementType} />
-                    <span className="truncate flex-1">{item.name}</span>
-                    {item.needsMeasurement ? (
-                      <span className="shrink-0 text-amber-700">Measure</span>
-                    ) : (
-                      <span className="text-muted-foreground shrink-0">
-                        {item.quantity} {item.unit}
-                      </span>
-                    )}
-                  </button>
-                ))}
                 {rows.map((row) => {
                   // Clicking cycles selection through each instance in the
                   // group so individual runs can still be found and deleted.

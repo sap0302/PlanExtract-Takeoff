@@ -36,11 +36,10 @@ interface PdfViewerProps {
   /** Hide the viewer's own page/zoom nav bar (used when a parent ribbon toolbar provides it). */
   hideNavBar?: boolean;
   /**
-   * Optional list of text snippets to find and highlight on the rendered page.
-   * Used by the "View on PDF" feature — passes evidence excerpts from an Item
-   * (e.g. "STA 058.01", "INSTALL: 1 - 8X8 TEE") and the viewer draws yellow
-   * highlight boxes over matching text in the PDF text layer. Free + instant
-   * (no API call, no AI involvement). Matches are case-insensitive.
+   * Optional list of text snippets to find and highlight on the rendered page
+   * (e.g. "STA 058.01", "INSTALL: 1 - 8X8 TEE"). The viewer draws yellow
+   * highlight boxes over matching text in the PDF text layer. Matches are
+   * case-insensitive.
    */
   textHighlights?: string[];
 }
@@ -133,8 +132,8 @@ export function PdfViewer({
             });
           } else if (preflight.status === 404) {
             setLoadError({
-              title: "Extraction not found",
-              detail: "This extraction no longer exists or doesn't belong to your account.",
+              title: "Takeoff not found",
+              detail: "This takeoff no longer exists or doesn't belong to your account.",
             });
           } else {
             setLoadError({

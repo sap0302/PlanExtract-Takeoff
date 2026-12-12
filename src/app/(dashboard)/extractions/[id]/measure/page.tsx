@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { decodeSnippetsFromUrl } from "@/lib/evidence-snippets";
 import {
   MAX_ZOOM,
   MIN_ZOOM,
@@ -15,7 +14,6 @@ import {
   isPageCalibrated as pageHasScale,
   nextUnusedColor,
   pixelsPerFootForPage,
-  useAiMeasureItems,
   useMeasureActions,
   useMeasureData,
   useMeasureKeyboard,
@@ -40,9 +38,6 @@ export default function MeasurePage() {
 
   const canvasRef = useRef<MeasurementCanvasHandle>(null);
   const [currentPage, setCurrentPage] = useState(initialPage);
-  const [textHighlights, setTextHighlights] = useState<string[]>(
-    decodeSnippetsFromUrl(searchParams.get("snippets"))
-  );
   const [livePageCount, setLivePageCount] = useState(0);
 
   const data = useMeasureData(id, targetItemId);
@@ -58,12 +53,6 @@ export default function MeasurePage() {
     setCurrentPage,
     onOpenScaleDialog: () => openScaleDialogRef.current(),
   });
-  const { aiItems, combinedTextHighlights } = useAiMeasureItems(
-    data.extraction,
-    data.measurements,
-    currentPage,
-    textHighlights
-  );
   const pageCount = livePageCount || data.extraction?.pageCount || 0;
 
   const actions = useMeasureActions({
@@ -89,7 +78,6 @@ export default function MeasurePage() {
     currentPage,
     pdfWidth: viewport.pdfDimensions.width,
     pdfHeight: viewport.pdfDimensions.height,
-    extraction: data.extraction,
     targetItem: data.targetItem,
     canvasRef,
     setExtraction: data.setExtraction,
@@ -136,7 +124,7 @@ export default function MeasurePage() {
   if (!data.extraction) {
     return (
       <div className="flex items-center justify-center h-[80vh]">
-        <p className="text-red-500">Extraction not found</p>
+        <p className="text-red-500">Takeoff not found</p>
       </div>
     );
   }
@@ -227,21 +215,6 @@ export default function MeasurePage() {
         setCurrentPage={setCurrentPage}
         measurements={data.measurements}
         selectedId={tools.selectedId}
-        aiItems={aiItems}
-        onAiItemSelect={(item) => {
-          setCurrentPage(item.page);
-          if (!item.needsMeasurement) return;
-          data.setTargetItem({
-            id: item.id,
-            name: item.name,
-            originalName: item.originalName,
-            measurementType: item.measurementType,
-            system: item.system,
-            unit: item.unit,
-            sourceSheetId: item.sourceSheetId,
-            evidence: item.evidence,
-          });
-        }}
         onSelectMeasurement={(m) => {
           tools.setSelectedId(m.id);
           setCurrentPage(m.page);
@@ -288,13 +261,11 @@ export default function MeasurePage() {
         onPageCountReady={setLivePageCount}
         activeTool={tools.activeTool}
         isSpaceDown={tools.isSpaceDown}
-        textHighlights={combinedTextHighlights}
         viewportDimsRef={viewport.viewportDimsRef}
         canvasRef={canvasRef}
-        onMeasurementComplete={(type, points, page) => {
-          if (textHighlights.length > 0) setTextHighlights([]);
-          actions.handleMeasurementComplete(type, points, page);
-        }}
+        onMeasurementComplete={(type, points, page) =>
+          actions.handleMeasurementComplete(type, points, page)
+        }
         onCalibrationComplete={scale.handleCalibrationComplete}
         clampPan={(offset) => viewport.clampPanOffset(offset, viewport.zoomRef.current)}
         linearColor={tools.linearStyle.color !== "none" ? tools.linearStyle.color : "#FF4444"}
@@ -320,19 +291,8 @@ export default function MeasurePage() {
         onSubmitCalibration={scale.submitCalibration}
         onCancelCalibration={scale.cancelCalibration}
         showScaleDialog={scale.showScaleDialog}
-        onCloseScaleDialog={() => {
-          scale.setShowScaleDialog(false);
-          scale.setAutoScaleResult(null);
-        }}
+        onCloseScaleDialog={() => scale.setShowScaleDialog(false)}
         onConfirmStandard={scale.confirmStandardScale}
-        onConfirmAuto={(applyToAllPages, autoCreateDimensionLine) => {
-          scale.setShowScaleDialog(false);
-          scale.applyAutoScale(autoCreateDimensionLine, applyToAllPages);
-        }}
-        onDetectAuto={scale.handleAutoScale}
-        autoScaleLoading={scale.autoScaleLoading}
-        autoScaleResult={scale.autoScaleResult}
-        hideAutoTab={data.extraction.provider === "manual"}
         showAreaProperties={tools.showAreaProperties}
         showLinearProperties={tools.showLinearProperties}
         showCountProperties={tools.showCountProperties}

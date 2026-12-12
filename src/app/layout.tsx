@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "PlanExtract Pro by Steppe & Stone",
-  description: "Water utility plan extraction and inventory management",
+  description: "Quantity takeoff for water utility construction plans",
 };
 
 export default function RootLayout({

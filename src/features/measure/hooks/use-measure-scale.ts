@@ -14,7 +14,6 @@ export function useMeasureScale(opts: {
   currentPage: number;
   pdfWidth: number;
   pdfHeight: number;
-  extraction: ExtractionData | null;
   targetItem: TargetItem | null;
   canvasRef: RefObject<MeasurementCanvasHandle | null>;
   setExtraction: Dispatch<SetStateAction<ExtractionData | null>>;
@@ -35,7 +34,6 @@ export function useMeasureScale(opts: {
     currentPage,
     pdfWidth,
     pdfHeight,
-    extraction,
     targetItem,
     canvasRef,
     setExtraction,
@@ -53,45 +51,6 @@ export function useMeasureScale(opts: {
   const [pendingScaleSettings, setPendingScaleSettings] = useState<PendingScaleSettings | null>(
     null
   );
-  const [autoScaleLoading, setAutoScaleLoading] = useState(false);
-  const [autoScaleResult, setAutoScaleResult] = useState<{
-    notation: string;
-    barStart: Point;
-    barEnd: Point;
-    barLengthFeet: number;
-    page: number;
-    pixelsPerFoot: number;
-    confidence: number;
-  } | null>(null);
-
-  const handleAutoScale = useCallback(async () => {
-    if (!extraction || autoScaleLoading) return;
-    setAutoScaleLoading(true);
-    const toastId = toast.loading("Detecting scale bar...");
-    try {
-      const res = await fetch("/api/analyze/scale-bar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ extractionId }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Scale detection failed");
-      if (data.found) {
-        setAutoScaleResult(data);
-        toast.dismiss(toastId);
-        toast.success(`Scale detected: ${data.notation}`);
-      } else {
-        toast.dismiss(toastId);
-        toast.info("Could not detect scale bar. Please calibrate manually.");
-      }
-    } catch (err) {
-      toast.dismiss(toastId);
-      toast.error(err instanceof Error ? err.message : "Scale detection failed");
-    } finally {
-      setAutoScaleLoading(false);
-    }
-  }, [autoScaleLoading, extraction, extractionId]);
-
   const runCalibration = async (
     points: [Point, Point],
     distFt: number,
@@ -133,18 +92,6 @@ export function useMeasureScale(opts: {
     } finally {
       canvasRef.current?.clearActivePoints();
     }
-  };
-
-  const applyAutoScale = async (autoCreateDimensionLine = true, applyToAllPages = false) => {
-    if (!autoScaleResult) return;
-    await runCalibration(
-      [autoScaleResult.barStart, autoScaleResult.barEnd],
-      autoScaleResult.barLengthFeet,
-      autoCreateDimensionLine,
-      applyToAllPages,
-      autoScaleResult.page
-    );
-    setAutoScaleResult(null);
   };
 
   const handleCalibrationComplete = useCallback(
@@ -201,11 +148,6 @@ export function useMeasureScale(opts: {
     showCalibrationDialog,
     calibrationDistance,
     setCalibrationDistance,
-    autoScaleLoading,
-    autoScaleResult,
-    setAutoScaleResult,
-    handleAutoScale,
-    applyAutoScale,
     handleCalibrationComplete,
     submitCalibration,
     cancelCalibration,

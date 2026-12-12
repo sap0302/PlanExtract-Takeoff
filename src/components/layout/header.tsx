@@ -10,9 +10,8 @@ import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/extract", label: "New Extraction" },
+  { href: "/extract", label: "New Takeoff" },
   { href: "/extractions", label: "History" },
-  { href: "/reference-examples", label: "References" },
 ];
 
 export function Header() {

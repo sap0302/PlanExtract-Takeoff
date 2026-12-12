@@ -4,10 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { getPdfPageCount } from "@/lib/pdf-utils";
 
 /**
- * Creates an Extraction record for "Manual mode" — no AI call at all, just
- * stores the PDF and jumps straight to the measure/takeoff UI so the user
- * can draw every item by hand. Mirrors the fields /api/extract sets, minus
- * anything AI-provider-related.
+ * Creates an Extraction record (one takeoff) for an uploaded plan PDF. The
+ * PDF is stored and the user goes straight to the measure/takeoff UI to draw
+ * every item by hand.
  */
 export async function POST(req: Request) {
   try {
@@ -48,7 +47,6 @@ export async function POST(req: Request) {
         fileName: file.name,
         fileSize: file.size,
         status: "completed",
-        provider: "manual",
         pdfData: rawBuffer,
         pageCount,
         userId: session.user.id,
@@ -59,7 +57,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("[extractions/manual] Error:", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to create manual extraction" },
+      { error: error instanceof Error ? error.message : "Failed to create takeoff" },
       { status: 500 }
     );
   }

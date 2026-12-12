@@ -1,6 +1,6 @@
 /**
- * Completeness Audit — analyzes extraction results and flags likely missing items.
- * Based on civil engineering connectivity rules and pattern analysis from ground truth comparisons.
+ * Completeness Audit — checks a takeoff's items and flags likely missing ones,
+ * based on civil engineering connectivity rules (e.g. valves imply pipe).
  */
 
 export interface AuditFlag {
@@ -227,8 +227,8 @@ export function runCompletenessAudit(items: SimpleItem[]): AuditFlag[] {
   if (totalItems < 15) {
     flags.push({
       severity: "error",
-      category: "Extraction Completeness",
-      message: `Only ${totalItems} items extracted. A typical civil utility plan has 25-50+ items. The extraction may have missed entire systems or sheets.`,
+      category: "Takeoff Completeness",
+      message: `Only ${totalItems} items in this takeoff. A typical civil utility plan has 25-50+ items. Check for missed systems or sheets.`,
     });
   }
 

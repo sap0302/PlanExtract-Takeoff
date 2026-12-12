@@ -30,11 +30,11 @@ export function DeleteButton({ extractionId }: { extractionId: string }) {
         throw new Error("Failed to delete");
       }
 
-      toast.success("Extraction deleted");
+      toast.success("Takeoff deleted");
       router.push("/extractions");
       router.refresh();
     } catch {
-      toast.error("Failed to delete extraction");
+      toast.error("Failed to delete takeoff");
     } finally {
       setLoading(false);
       setOpen(false);
@@ -50,9 +50,9 @@ export function DeleteButton({ extractionId }: { extractionId: string }) {
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete Extraction</DialogTitle>
+          <DialogTitle>Delete Takeoff</DialogTitle>
           <DialogDescription>
-            This will permanently delete this extraction and all associated
+            This will permanently delete this takeoff and all associated
             inventory data. This action cannot be undone.
           </DialogDescription>
         </DialogHeader>

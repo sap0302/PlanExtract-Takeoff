@@ -15,12 +15,10 @@ import {
 import { toast } from "sonner";
 
 /**
- * Manual mode: no AI call at all — just stores the PDF and jumps straight
- * to the measure/takeoff UI so every item gets drawn by hand. Deliberately
- * a much smaller form than PdfUpload (AI Provider / Plan Scale / page-range
- * / verification options are all meaningless without an AI extraction).
+ * Stores the plan PDF and jumps straight to the measure/takeoff UI, where
+ * every item is drawn and counted by hand.
  */
-export function ManualUpload({ onBack }: { onBack: () => void }) {
+export function ManualUpload() {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
@@ -67,12 +65,12 @@ export function ManualUpload({ onBack }: { onBack: () => void }) {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "Failed to start manual measuring");
+        throw new Error(data.error || "Failed to start measuring");
       }
 
       router.push(`/extractions/${data.extractionId}/measure`);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Failed to start manual measuring");
+      toast.error(error instanceof Error ? error.message : "Failed to start measuring");
       setProcessing(false);
     }
   };
@@ -80,18 +78,11 @@ export function ManualUpload({ onBack }: { onBack: () => void }) {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle>Manual Mode</CardTitle>
-            <CardDescription>
-              Upload a construction plan PDF and go straight to the measure tool -
-              no AI extraction, draw and count everything by hand.
-            </CardDescription>
-          </div>
-          <Button type="button" variant="ghost" size="sm" onClick={onBack} disabled={processing}>
-            ← Change mode
-          </Button>
-        </div>
+        <CardTitle>Upload Plan Set</CardTitle>
+        <CardDescription>
+          Upload a construction plan PDF and go straight to the measure tool to
+          draw and count every item.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -142,7 +133,7 @@ export function ManualUpload({ onBack }: { onBack: () => void }) {
           </div>
 
           <Button type="submit" className="w-full" disabled={!file || processing}>
-            {processing ? "Starting…" : "Start Manual Measuring"}
+            {processing ? "Starting…" : "Start Measuring"}
           </Button>
         </form>
       </CardContent>

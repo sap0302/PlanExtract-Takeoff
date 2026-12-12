@@ -11,10 +11,8 @@ import { Separator } from "@/components/ui/separator";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: "grid" },
-  { href: "/extract", label: "New Extraction", icon: "upload" },
+  { href: "/extract", label: "New Takeoff", icon: "upload" },
   { href: "/extractions", label: "History", icon: "clock" },
-  { href: "/reference-examples", label: "References", icon: "bookOpen" },
-  { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
 const icons: Record<string, React.ReactNode> = {

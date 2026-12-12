@@ -7,7 +7,7 @@ import { PdfViewer } from "./pdf-viewer";
 import { MeasurementCanvas, type MeasurementCanvasHandle, type MeasurementShape } from "./measurement-canvas";
 import { MeasurementFloatingActions } from "./measurement-floating-actions";
 import type { ToolMode } from "./measurement-toolbar";
-import type { AddToItemsData, AiMeasureItem } from "../types";
+import type { AddToItemsData } from "../types";
 import type { Point } from "@/lib/measurement-utils";
 
 export function MeasureWorkspace({
@@ -18,8 +18,6 @@ export function MeasureWorkspace({
   setCurrentPage,
   measurements,
   selectedId,
-  aiItems,
-  onAiItemSelect,
   onSelectMeasurement,
   onSelect,
   isPageCalibrated,
@@ -35,7 +33,6 @@ export function MeasureWorkspace({
   onPageCountReady,
   activeTool,
   isSpaceDown,
-  textHighlights,
   viewportDimsRef,
   canvasRef,
   onMeasurementComplete,
@@ -57,8 +54,6 @@ export function MeasureWorkspace({
   setCurrentPage: Dispatch<SetStateAction<number>>;
   measurements: MeasurementShape[];
   selectedId: string | null;
-  aiItems: AiMeasureItem[];
-  onAiItemSelect: (item: AiMeasureItem) => void;
   onSelectMeasurement: (m: MeasurementShape) => void;
   onSelect: (id: string | null) => void;
   isPageCalibrated: (page: number) => boolean;
@@ -79,7 +74,6 @@ export function MeasureWorkspace({
   onPageCountReady: (count: number) => void;
   activeTool: ToolMode;
   isSpaceDown: boolean;
-  textHighlights: string[];
   viewportDimsRef: { current: { width: number; height: number } };
   canvasRef: RefObject<MeasurementCanvasHandle | null>;
   onMeasurementComplete: (type: "linear" | "area" | "count", points: Point[], page: number) => void;
@@ -104,8 +98,6 @@ export function MeasureWorkspace({
         onPageSelect={setCurrentPage}
         measurements={measurements}
         selectedId={selectedId}
-        aiPendingItems={aiItems}
-        onAiItemSelect={onAiItemSelect}
         onMeasurementSelect={onSelectMeasurement}
         isPageCalibrated={isPageCalibrated}
         onMeasurementDropOnPage={onDropOnPage}
@@ -142,7 +134,6 @@ export function MeasureWorkspace({
           onPageCountReady={onPageCountReady}
           activeTool={activeTool}
           isSpaceDown={isSpaceDown}
-          textHighlights={textHighlights}
           hideNavBar
           renderOverlay={(w, h) => {
             viewportDimsRef.current = { width: w, height: h };

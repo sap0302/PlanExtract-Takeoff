@@ -35,8 +35,6 @@ export async function POST(
       },
     });
 
-    console.log(`[learning] Extraction ${id} finalized`);
-
     return NextResponse.json({ success: true, finalized: true });
   } catch (error) {
     console.error("Finalize error:", error);

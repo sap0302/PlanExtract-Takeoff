@@ -25,7 +25,7 @@ echo [2/5] Generating configuration...
 if exist .env (
     echo    .env file already exists, skipping...
 ) else (
-    node -e "const c=require('crypto');const secret=c.randomBytes(32).toString('base64');const encKey=c.randomBytes(32).toString('hex');const env='DATABASE_URL=\"file:./dev.db\"\nNEXTAUTH_SECRET=\"'+secret+'\"\nNEXTAUTH_URL=\"http://localhost:3000\"\nAUTH_TRUST_HOST=true\nENCRYPTION_KEY=\"'+encKey+'\"\nCLAUDE_MODEL=\"claude-opus-4-6\"\nHIGH_DPI_RENDER=true\nPDF_RENDER_SCALE=2.5\n';require('fs').writeFileSync('.env',env);console.log('   .env file created with fresh secrets')"
+    node -e "const c=require('crypto');const secret=c.randomBytes(32).toString('base64');const env='DATABASE_URL=\"file:./dev.db\"\nNEXTAUTH_SECRET=\"'+secret+'\"\nNEXTAUTH_URL=\"http://localhost:3000\"\nAUTH_TRUST_HOST=true\n';require('fs').writeFileSync('.env',env);console.log('   .env file created with fresh secrets')"
 )
 echo.
 
@@ -90,8 +90,5 @@ echo To start PlanExtract Pro:
 echo   1. Double-click "start.bat"
 echo   2. Open http://localhost:3000 in your browser
 echo   3. Log in with your admin credentials
-echo.
-echo IMPORTANT: You need an Anthropic API key to
-echo run extractions. Add it in Settings after login.
 echo.
 pause

@@ -4,7 +4,6 @@ import { CalibrationDistanceDialog } from "./calibration-distance-dialog";
 import { PropertiesDialog, type MeasurementStyle } from "./properties-dialog";
 import { ScaleDialog } from "./scale-dialog";
 import type { PendingScaleSettings } from "../types";
-import type { Point } from "@/lib/measurement-utils";
 
 export function MeasureDialogs({
   showCalibrationDialog,
@@ -15,11 +14,6 @@ export function MeasureDialogs({
   showScaleDialog,
   onCloseScaleDialog,
   onConfirmStandard,
-  onConfirmAuto,
-  onDetectAuto,
-  autoScaleLoading,
-  autoScaleResult,
-  hideAutoTab,
   showAreaProperties,
   showLinearProperties,
   showCountProperties,
@@ -41,19 +35,6 @@ export function MeasureDialogs({
   showScaleDialog: boolean;
   onCloseScaleDialog: () => void;
   onConfirmStandard: (settings: PendingScaleSettings) => void;
-  onConfirmAuto: (applyToAllPages: boolean, autoCreateDimensionLine: boolean) => void;
-  onDetectAuto: () => void;
-  autoScaleLoading: boolean;
-  autoScaleResult: {
-    notation: string;
-    barStart: Point;
-    barEnd: Point;
-    barLengthFeet: number;
-    page: number;
-    pixelsPerFoot: number;
-    confidence: number;
-  } | null;
-  hideAutoTab: boolean;
   showAreaProperties: boolean;
   showLinearProperties: boolean;
   showCountProperties: boolean;
@@ -81,13 +62,6 @@ export function MeasureDialogs({
         open={showScaleDialog}
         onClose={onCloseScaleDialog}
         onConfirmStandard={onConfirmStandard}
-        onConfirmAuto={(_detected, applyToAllPages, autoCreateDimensionLine) =>
-          onConfirmAuto(applyToAllPages, autoCreateDimensionLine)
-        }
-        onDetectAuto={onDetectAuto}
-        autoScaleLoading={autoScaleLoading}
-        autoScaleResult={autoScaleResult}
-        hideAutoTab={hideAutoTab}
       />
       <PropertiesDialog
         open={showAreaProperties}

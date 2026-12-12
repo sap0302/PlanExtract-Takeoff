@@ -93,10 +93,9 @@ export async function requireOwnedExtraction<S extends Prisma.ExtractionSelect>(
  *
  * `select` is optional — omit it to get the FULL item record back (via
  * `include` rather than `select`, since Prisma can't mix a narrowing
- * `select` with "everything"). Several routes need the whole record for
- * dynamic field access (e.g. the learning-system correction tracking in
- * `items/[id]` PATCH/DELETE), where naming every field individually would
- * just reintroduce the duplication this helper exists to remove.
+ * `select` with "everything"). `items/[id]` GET returns the whole record,
+ * where naming every field individually would just reintroduce the
+ * duplication this helper exists to remove.
  */
 export async function requireOwnedItem(
   id: string
@@ -154,36 +153,6 @@ export async function requireOwnedMeasurement(
       })) as unknown as (Record<string, unknown> & { extraction: { userId: string } }) | null);
 
   if (!record || record.extraction.userId !== sessionResult.session.user.id) {
-    return { ok: false, response: notFound() };
-  }
-  return { ok: true, session: sessionResult.session, record };
-}
-
-/** ReferenceExample owned directly by `referenceExample.userId` — omit `select` for the full record. */
-export async function requireOwnedReferenceExample(
-  id: string
-): Promise<AuthResult<Prisma.ReferenceExampleGetPayload<object>>>;
-export async function requireOwnedReferenceExample<S extends Prisma.ReferenceExampleSelect>(
-  id: string,
-  select: S
-): Promise<AuthResult<Prisma.ReferenceExampleGetPayload<{ select: S }>>>;
-export async function requireOwnedReferenceExample(
-  id: string,
-  select?: Prisma.ReferenceExampleSelect
-): Promise<AuthResult<Record<string, unknown>>> {
-  const sessionResult = await requireSession();
-  if (!sessionResult.ok) return sessionResult;
-
-  const record = select
-    ? ((await prisma.referenceExample.findUnique({
-        where: { id },
-        select: { ...select, userId: true } as unknown as Prisma.ReferenceExampleSelect,
-      })) as unknown as (Record<string, unknown> & { userId: string }) | null)
-    : ((await prisma.referenceExample.findUnique({ where: { id } })) as unknown as
-        | (Record<string, unknown> & { userId: string })
-        | null);
-
-  if (!record || record.userId !== sessionResult.session.user.id) {
     return { ok: false, response: notFound() };
   }
   return { ok: true, session: sessionResult.session, record };

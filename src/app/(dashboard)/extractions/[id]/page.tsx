@@ -15,7 +15,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { InventoryTabs } from "@/features/inventory";
 import { ExportButtons } from "@/features/export";
-import { DeleteButton, ReExtractButton, FinalizeButton, CompletenessAudit } from "@/features/extraction";
+import { DeleteButton, FinalizeButton, CompletenessAudit } from "@/features/extraction";
 
 export default async function ExtractionDetailPage({
   params,
@@ -70,14 +70,6 @@ export default async function ExtractionDetailPage({
             >
               {extraction.status}
             </Badge>
-            {extraction.verified && (
-              <Badge
-                variant="outline"
-                className="border-green-500 text-green-700"
-              >
-                Verified
-              </Badge>
-            )}
           </div>
           <p className="text-muted-foreground mt-1">
             {extraction.fileName} &middot;{" "}
@@ -86,34 +78,19 @@ export default async function ExtractionDetailPage({
           </p>
         </div>
         <div className="flex gap-2">
-          <ReExtractButton extractionId={extraction.id} extractionName={extraction.name} />
           <Link href={`/extractions/${extraction.id}/measure`}>
-            <Button variant="outline">Manually</Button>
+            <Button variant="outline">Measure</Button>
           </Link>
           <ExportButtons extractionId={extraction.id} />
           {extraction.status === "completed" && (
             <FinalizeButton
               extractionId={extraction.id}
               finalized={extraction.finalized}
-              correctionCount={extraction.correctionCount}
             />
           )}
           <DeleteButton extractionId={extraction.id} />
         </div>
       </div>
-
-      {extraction.summary && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Project Summary</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              {extraction.summary}
-            </p>
-          </CardContent>
-        </Card>
-      )}
 
       <div className="grid gap-4 sm:grid-cols-4">
         <Card>
@@ -161,12 +138,12 @@ export default async function ExtractionDetailPage({
         <Card className="border-destructive">
           <CardHeader>
             <CardTitle className="text-lg text-destructive">
-              Extraction Failed
+              Upload Failed
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              {extraction.errorMessage || "An unknown error occurred during extraction."}
+              {extraction.errorMessage || "An unknown error occurred while processing this plan."}
             </p>
             <Link href="/extract" className="mt-4 inline-block">
               <Button variant="outline">Try Again</Button>

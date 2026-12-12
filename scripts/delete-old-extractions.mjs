@@ -6,7 +6,7 @@
 //
 // Defaults to 100 extractions. Pass --count=N to change (e.g. --count=50).
 //
-// Cascade is handled by Prisma schema (onDelete: Cascade on Item/Correction/etc.
+// Cascade is handled by Prisma schema (onDelete: Cascade on Item/Measurement
 // via extractionId) — deleting an Extraction row automatically removes its
 // children. No manual cleanup needed.
 
@@ -58,7 +58,7 @@ try {
   }
   console.log("");
   console.log(
-    `Summary: ${targets.length} extractions, ${totalItems} items (and their corrections)`
+    `Summary: ${targets.length} extractions, ${totalItems} items (and their measurements)`
   );
   console.log(
     `Remaining after delete: ${totalExtractions - targets.length} extractions`
@@ -77,7 +77,7 @@ try {
   const result = await prisma.extraction.deleteMany({
     where: { id: { in: ids } },
   });
-  console.log(`Deleted ${result.count} extractions (cascaded items/corrections).`);
+  console.log(`Deleted ${result.count} extractions (cascaded items/measurements).`);
 } catch (err) {
   console.error("Error:", err instanceof Error ? err.message : err);
   process.exit(1);

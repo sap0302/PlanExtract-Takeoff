@@ -57,30 +57,12 @@ export function generateInventoryPDF(
     44
   );
   doc.text(
-    `Extracted: ${format(extraction.createdAt, "MMMM d, yyyy 'at' h:mm a")}`,
+    `Created: ${format(extraction.createdAt, "MMMM d, yyyy 'at' h:mm a")}`,
     14,
     50
   );
 
-  // Summary
-  if (extraction.summary) {
-    doc.setFontSize(12);
-    doc.setTextColor(0);
-    doc.text("Project Summary", 14, 62);
-    doc.setFontSize(9);
-    doc.setTextColor(80);
-    const summaryLines = doc.splitTextToSize(
-      extraction.summary,
-      pageWidth - 28
-    );
-    doc.text(summaryLines, 14, 69);
-  }
-
-  let startY = extraction.summary
-    ? 69 +
-      doc.splitTextToSize(extraction.summary, pageWidth - 28).length * 5 +
-      10
-    : 60;
+  let startY = 60;
 
   const tableHead = [
     ["Item Name", "Sheet", "Method", "System", "Qty", "Unit", "Cost Each", "Price Each", "Price Total", "Notes"],

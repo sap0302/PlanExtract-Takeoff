@@ -11,8 +11,6 @@ interface MeasurementToolbarProps {
   onToolChange: (tool: ToolMode) => void;
   isCalibrated: boolean;
   scaleDescription?: string;
-  onAutoScale?: () => void;
-  autoScaleLoading?: boolean;
   /** Opens the Scale setup dialog. If omitted, the Scale button falls back to switching to the calibrate tool. */
   onScaleClick?: () => void;
   /** Called when Area/Linear/Count was clicked but scale isn't set yet — lets the page remember which tool to resume (opening its Properties dialog) once scale is actually set. */
@@ -294,8 +292,6 @@ export function MeasurementToolbar({
   onToolChange,
   isCalibrated,
   scaleDescription,
-  onAutoScale,
-  autoScaleLoading,
   onScaleClick,
   onScalePending,
   onAreaClick,
@@ -428,31 +424,6 @@ export function MeasurementToolbar({
           }}
         />
       </RibbonGroup>
-
-      {!isCalibrated && onAutoScale && (
-        <>
-          <RibbonDivider />
-          <RibbonGroup label="AI">
-            <RibbonButton
-              icon={
-                autoScaleLoading ? (
-                  <div className="h-[18px] w-[18px] animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-                ) : (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 2a4 4 0 0 1 4 4c0 1.95-2 4-4 7-2-3-4-5.05-4-7a4 4 0 0 1 4-4z" />
-                    <circle cx="12" cy="6" r="1" fill="currentColor" />
-                    <path d="M3 20h18" />
-                  </svg>
-                )
-              }
-              label="Auto Scale"
-              title="AI auto-detect scale bar"
-              disabled={autoScaleLoading}
-              onClick={onAutoScale}
-            />
-          </RibbonGroup>
-        </>
-      )}
 
       <div className="ml-auto flex items-center gap-1.5 pr-1">
         {isCalibrated ? (

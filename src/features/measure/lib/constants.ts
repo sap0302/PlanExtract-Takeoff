@@ -1,7 +1,5 @@
 import type { ToolMode } from "../components/measurement-toolbar";
 
-export const MANUAL_MEASURE_SUFFIX = " - MEASURE MANUALLY";
-
 export const TOOL_INSTRUCTIONS: Record<ToolMode, string> = {
   select: "Click a line or marker to select it. Drag or right-drag to pan. Scroll to zoom. Delete removes the selection.",
   calibrate: "Click two endpoints of a known dimension on the plan.",

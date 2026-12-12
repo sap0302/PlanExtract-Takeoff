@@ -16,7 +16,7 @@ export default async function ExtractionsPage() {
   const extractions = await prisma.extraction.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
-    omit: { pdfData: true, rawResponse: true },
+    omit: { pdfData: true },
     include: {
       _count: {
         select: {
@@ -30,13 +30,13 @@ export default async function ExtractionsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Extraction History</h1>
+          <h1 className="text-3xl font-bold">Takeoff History</h1>
           <p className="text-muted-foreground mt-1">
-            View and manage your past extractions
+            View and manage your past takeoffs
           </p>
         </div>
         <Link href="/extract">
-          <Button>New Extraction</Button>
+          <Button>New Takeoff</Button>
         </Link>
       </div>
 
@@ -44,7 +44,7 @@ export default async function ExtractionsPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <p className="text-muted-foreground mb-4">
-              No extractions yet. Upload your first plan to get started.
+              No takeoffs yet. Upload your first plan to get started.
             </p>
             <Link href="/extract">
               <Button>Upload Plan</Button>
@@ -75,13 +75,6 @@ export default async function ExtractionsPage() {
                     <div className="flex items-center gap-4">
                       <div className="hidden text-right text-sm text-muted-foreground sm:block">
                         <span>{totalItems} items</span>
-                        {extraction.durationMs != null && (
-                          <span className="ml-2 text-xs">
-                            ({extraction.durationMs >= 60000
-                              ? `${Math.floor(extraction.durationMs / 60000)}m ${Math.round((extraction.durationMs % 60000) / 1000)}s`
-                              : `${(extraction.durationMs / 1000).toFixed(1)}s`})
-                          </span>
-                        )}
                       </div>
                       <Badge
                         variant={

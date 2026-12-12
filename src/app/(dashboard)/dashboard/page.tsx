@@ -20,7 +20,7 @@ export default async function DashboardPage() {
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
     take: 5,
-    omit: { pdfData: true, rawResponse: true },
+    omit: { pdfData: true },
     include: {
       _count: {
         select: {
@@ -41,14 +41,14 @@ export default async function DashboardPage() {
           Welcome back{session.user.name ? `, ${session.user.name}` : ""}
         </h1>
         <p className="text-muted-foreground mt-1">
-          Upload construction plans and extract quantity takeoffs
+          Upload construction plans and measure quantity takeoffs
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Total Extractions</CardDescription>
+            <CardDescription>Total Takeoffs</CardDescription>
             <CardTitle className="text-4xl">{totalExtractions}</CardTitle>
           </CardHeader>
         </Card>
@@ -73,12 +73,12 @@ export default async function DashboardPage() {
       </div>
 
       <div>
-        <h2 className="text-xl font-semibold mb-4">Recent Extractions</h2>
+        <h2 className="text-xl font-semibold mb-4">Recent Takeoffs</h2>
         {recentExtractions.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
               <p className="text-muted-foreground mb-4">
-                No extractions yet. Upload your first plan to get started.
+                No takeoffs yet. Upload your first plan to get started.
               </p>
               <Link href="/extract">
                 <Button>Upload Plan</Button>

@@ -17,7 +17,6 @@ import { DataTable } from "./data-table";
 import { ReferenceDiffDialog } from "./reference-diff-dialog";
 import { toast } from "sonner";
 import type { Item } from "@prisma/client";
-import { extractEvidenceSnippets, encodeSnippetsForUrl } from "@/lib/evidence-snippets";
 
 /** Isolated text input that manages its own local state to prevent focus loss on parent re-renders. */
 const EditableTextCell = React.memo(function EditableTextCell({
@@ -128,20 +127,12 @@ const methodLabels: Record<string, string> = {
 };
 
 /**
- * Magic suffix used by the AI extractor to mark items that require manual
- * measurement (Tier 3). Must match MANUAL_MEASURE_SUFFIX in chunked.ts.
- * Rows with this suffix get a yellow background, sort to the top, and show
- * a "Measure" button that opens the measurement tool pre-focused on them.
+ * A row still waiting for its quantity. "+ Add Row" creates items at zero, so
+ * these get a yellow background, sort to the top, and show a "Measure" button
+ * that opens the measurement tool pre-focused on them. Once the item is
+ * measured its quantity goes above zero and the row becomes "normal".
  */
-const MANUAL_MEASURE_SUFFIX = " - MEASURE MANUALLY";
-
-/**
- * Returns true if an item is a Tier 3 placeholder row needing human measurement.
- * Checks both the magic name suffix AND that quantity is zero — once a human
- * measures the item, the quantity goes above zero and the row becomes "normal".
- */
-const isManualRequired = (item: Item): boolean =>
-  item.name.endsWith(MANUAL_MEASURE_SUFFIX) && item.quantity === 0;
+const isManualRequired = (item: Item): boolean => item.quantity === 0;
 
 type EditValues = Partial<
   Pick<
@@ -174,7 +165,6 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
   const [confidenceFilter, setConfidenceFilter] = useState<
     "all" | "high" | "medium" | "low" | "manual"
   >("all");
-  const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [compareDialogOpen, setCompareDialogOpen] = useState(false);
 
   const startEditing = useCallback((item: Item) => {
@@ -264,17 +254,11 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
     [extractionId, startEditing]
   );
 
-  // Delete reason dialog state (for AI-extracted items)
-  const [deleteDialogItem, setDeleteDialogItem] = useState<{ id: string; name: string } | null>(null);
-
-  const deleteItem = useCallback(async (itemId: string, reason?: "not_on_plans" | "not_in_scope") => {
+  const deleteItem = useCallback(async (itemId: string) => {
     setDeletingId(itemId);
-    setDeleteDialogItem(null);
     try {
       const res = await fetch(`/api/items/${itemId}`, {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason }),
       });
 
       if (!res.ok) {
@@ -297,73 +281,6 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
       setDeletingId(null);
     }
   }, []);
-
-  // Handle delete button click — show reason dialog for AI items, instant for user items
-  const handleDeleteClick = useCallback((item: Item) => {
-    if (item.originalAiQuantity != null) {
-      // AI-extracted item — ask why
-      setDeleteDialogItem({ id: item.id, name: item.name });
-    } else {
-      // User-added item — instant delete
-      deleteItem(item.id);
-    }
-  }, [deleteItem]);
-
-  /**
-   * Re-verify a single item by calling the focused verification endpoint.
-   * The server re-reads the drawing just for this item and returns either
-   * a quantity correction, a name correction, or no change. Updates the
-   * row in-place on success.
-   */
-  const verifyItem = useCallback(
-    async (itemId: string) => {
-      setVerifyingId(itemId);
-      try {
-        const res = await fetch(
-          `/api/extractions/${extractionId}/verify-item`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ itemId }),
-          }
-        );
-        if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.error || "Verification failed");
-        }
-        const result = await res.json();
-        const updated: Item | null = result.item;
-        if (updated) {
-          setLocalItems((prev) =>
-            prev.map((it) => (it.id === itemId ? updated : it))
-          );
-        }
-        if (result.changed) {
-          const parts: string[] = [];
-          if (result.quantityChanged) {
-            parts.push(
-              `qty ${Number(result.previousQuantity).toFixed(2)} → ${Number(
-                updated?.quantity ?? 0
-              ).toFixed(2)}`
-            );
-          }
-          if (result.nameChanged) {
-            parts.push(`name: "${result.previousName}" → "${updated?.name}"`);
-          }
-          toast.success(`Item re-verified (${parts.join(", ")})`);
-        } else {
-          toast.success("Item re-verified — no changes needed");
-        }
-      } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : "Verification failed"
-        );
-      } finally {
-        setVerifyingId(null);
-      }
-    },
-    [extractionId]
-  );
 
   const itemColumns: ColumnDef<Item>[] = [
     {
@@ -420,43 +337,9 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
           );
         }
 
-        const isVerifying = verifyingId === item.id;
         const isManual = isManualRequired(item);
-        // "View on PDF" — opens the measure window jumped to the right page
-        // with the AI's evidence text highlighted. Only meaningful when we
-        // have a page reference AND something quoteable in evidence.
-        const sourcePagesArr: number[] = (() => {
-          if (!item.sourcePages) return [];
-          try {
-            const parsed = JSON.parse(item.sourcePages);
-            return Array.isArray(parsed) ? parsed.filter((n) => typeof n === "number" && n > 0) : [];
-          } catch {
-            return [];
-          }
-        })();
-        const viewSnippets = extractEvidenceSnippets(item.evidence);
-        const canViewOnPdf = sourcePagesArr.length > 0 && viewSnippets.length > 0;
         return (
           <div className="flex gap-1">
-            {canViewOnPdf && (
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={() => {
-                  const page = sourcePagesArr[0];
-                  const snippets = encodeSnippetsForUrl(viewSnippets);
-                  window.open(
-                    `/extractions/${extractionId}/measure?item=${item.id}&page=${page}&snippets=${snippets}`,
-                    "_blank"
-                  );
-                }}
-                className="text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-1.5"
-                title={`View on PDF (page ${sourcePagesArr[0]}) — highlights AI's evidence quotes`}
-                aria-label="View on PDF"
-              >
-                🔍
-              </Button>
-            )}
             {isManual && (
               <Button
                 variant="ghost"
@@ -484,23 +367,10 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
             >
               ✎
             </Button>
-            {!isManual && (
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={() => verifyItem(item.id)}
-                disabled={isVerifying || verifyingId !== null}
-                className="text-muted-foreground hover:text-blue-600 px-1.5 disabled:opacity-40"
-                title="Re-verify this item against the plans (uses an extra AI call)"
-                aria-label="Re-verify item"
-              >
-                {isVerifying ? "…" : "↻"}
-              </Button>
-            )}
             <Button
               variant="ghost"
               size="xs"
-              onClick={() => handleDeleteClick(item)}
+              onClick={() => deleteItem(item.id)}
               disabled={isDeleting}
               className="text-muted-foreground hover:text-red-600 px-1.5"
               title="Delete item"
@@ -529,11 +399,6 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
           );
         }
         const isManual = isManualRequired(item);
-        // Strip the magic suffix from the display — the yellow MEASURE badge
-        // tells the user everything they need to know about the status.
-        const displayName = isManual
-          ? item.name.slice(0, -MANUAL_MEASURE_SUFFIX.length)
-          : item.name;
         return (
           <span className="font-medium">
             {isManual && (
@@ -549,7 +414,7 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
                 DEMO
               </span>
             )}
-            {displayName}
+            {item.name}
           </span>
         );
       },
@@ -685,26 +550,9 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
           );
         }
 
-        const aiQty = item.originalAiQuantity;
-        const formatted = item.measurementType === "count"
+        return item.measurementType === "count"
           ? qty.toFixed(0)
           : qty.toFixed(2);
-
-        // Show delta if user corrected the AI's quantity
-        if (aiQty != null && Math.abs(aiQty - qty) > 0.01) {
-          const aiFormatted = item.measurementType === "count"
-            ? aiQty.toFixed(0)
-            : aiQty.toFixed(2);
-          return (
-            <span>
-              {formatted}
-              <span className="ml-1 text-[10px] text-muted-foreground" title={`AI extracted: ${aiFormatted}`}>
-                (AI: {aiFormatted})
-              </span>
-            </span>
-          );
-        }
-        return formatted;
       },
     },
     {
@@ -887,8 +735,8 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
     return true;
   });
 
-  // Sort so Tier 3 placeholder rows (manual measurement required) appear
-  // at the top of each tab. The reviewer works through these first.
+  // Sort rows still waiting for a measurement to the top of each tab, so the
+  // estimator works through them first.
   const sortPlaceholdersFirst = (a: Item, b: Item): number => {
     const aManual = isManualRequired(a) ? 0 : 1;
     const bManual = isManualRequired(b) ? 0 : 1;
@@ -930,7 +778,7 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All confidence</SelectItem>
-            <SelectItem value="manual">📐 Needs manual measurement</SelectItem>
+            <SelectItem value="manual">📐 Needs measurement</SelectItem>
             <SelectItem value="low">Low confidence only</SelectItem>
             <SelectItem value="medium">Medium confidence only</SelectItem>
             <SelectItem value="high">High confidence only</SelectItem>
@@ -941,7 +789,7 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
           variant="outline"
           className="h-8 text-xs"
           onClick={() => setCompareDialogOpen(true)}
-          title="Upload a PlanSwift takeoff CSV to diff against this extraction"
+          title="Upload a PlanSwift takeoff CSV to diff against this takeoff"
         >
           Compare to reference
         </Button>
@@ -1064,40 +912,6 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
       onOpenChange={setCompareDialogOpen}
     />
 
-    {/* Delete reason dialog — shown for AI-extracted items */}
-    {deleteDialogItem && (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div className="bg-background rounded-lg p-5 shadow-lg max-w-sm w-full mx-4">
-          <h3 className="font-semibold text-sm mb-1">Remove item</h3>
-          <p className="text-xs text-muted-foreground mb-3">
-            <span className="font-medium text-foreground">{deleteDialogItem.name}</span>
-          </p>
-          <p className="text-xs text-muted-foreground mb-4">
-            Why are you removing this? This helps the AI learn.
-          </p>
-          <div className="flex flex-col gap-2">
-            <button
-              className="w-full px-3 py-2 rounded text-sm font-medium bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition-colors"
-              onClick={() => deleteItem(deleteDialogItem.id, "not_on_plans")}
-            >
-              Not on plans — AI was wrong
-            </button>
-            <button
-              className="w-full px-3 py-2 rounded text-sm font-medium bg-gray-50 text-gray-700 hover:bg-gray-100 border border-gray-200 transition-colors"
-              onClick={() => deleteItem(deleteDialogItem.id, "not_in_scope")}
-            >
-              Not in scope — item exists but not needed
-            </button>
-            <button
-              className="w-full px-3 py-1.5 rounded text-xs text-muted-foreground hover:text-foreground transition-colors"
-              onClick={() => setDeleteDialogItem(null)}
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      </div>
-    )}
     </div>
   );
 }

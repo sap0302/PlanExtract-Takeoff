@@ -1,6 +1,5 @@
-export type { ExtractionData, TargetItem, AddToItemsData, AiMeasureItem } from "./types";
+export type { ExtractionData, TargetItem, AddToItemsData } from "./types";
 export {
-  MANUAL_MEASURE_SUFFIX,
   TOOL_INSTRUCTIONS,
   MIN_ZOOM,
   MAX_ZOOM,
@@ -14,7 +13,6 @@ export { parseMeasurementRow } from "./lib/parse-measurement";
 export { useMeasureData } from "./hooks/use-measure-data";
 export { useMeasureViewport } from "./hooks/use-measure-viewport";
 export { useMeasureTools } from "./hooks/use-measure-tools";
-export { useAiMeasureItems } from "./hooks/use-ai-measure-items";
 export { useMeasureActions } from "./hooks/use-measure-actions";
 export { useMeasureScale } from "./hooks/use-measure-scale";
 export { useMeasureKeyboard } from "./hooks/use-measure-keyboard";

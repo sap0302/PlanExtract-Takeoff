@@ -2,7 +2,6 @@
 
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { toast } from "sonner";
-import { MANUAL_MEASURE_SUFFIX } from "../lib/constants";
 import type { AddToItemsData, ExtractionData, TargetItem } from "../types";
 import type { MeasurementShape } from "../components/measurement-canvas";
 import type { MeasurementStyle } from "../components/properties-dialog";
@@ -154,15 +153,12 @@ export function useMeasureActions(opts: {
       try {
         let itemId: string;
         if (targetItem) {
-          const cleanName = data.name.endsWith(MANUAL_MEASURE_SUFFIX)
-            ? data.name.slice(0, -MANUAL_MEASURE_SUFFIX.length)
-            : data.name;
           const sourcePage = measurements.find((m) => m.id === measurementId)?.page;
           const patchRes = await fetch(`/api/items/${targetItem.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              name: cleanName,
+              name: data.name,
               quantity: data.quantity,
               confidence: "high",
               quantityMethod: "scale_estimate",
@@ -183,7 +179,7 @@ export function useMeasureActions(opts: {
               ? {
                   ...prev,
                   items: prev.items.map((it) =>
-                    it.id === targetItem.id ? { ...it, name: cleanName, quantity: data.quantity } : it
+                    it.id === targetItem.id ? { ...it, name: data.name, quantity: data.quantity } : it
                   ),
                 }
               : prev

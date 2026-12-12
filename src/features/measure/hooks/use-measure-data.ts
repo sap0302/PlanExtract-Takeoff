@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { MANUAL_MEASURE_SUFFIX } from "../lib/constants";
 import { parseMeasurementRow } from "../lib/parse-measurement";
 import type { ExtractionData, TargetItem } from "../types";
 import type { MeasurementShape } from "../components/measurement-canvas";
@@ -48,12 +47,9 @@ export function useMeasureData(extractionId: string, targetItemId: string | null
         if (itemRes && itemRes.ok) {
           const itemData = await itemRes.json();
           const rawName = itemData.name as string;
-          const cleanName = rawName.endsWith(MANUAL_MEASURE_SUFFIX)
-            ? rawName.slice(0, -MANUAL_MEASURE_SUFFIX.length)
-            : rawName;
           setTargetItem({
             id: itemData.id,
-            name: cleanName,
+            name: rawName,
             originalName: rawName,
             measurementType: itemData.measurementType,
             system: itemData.system,

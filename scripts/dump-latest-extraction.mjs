@@ -20,8 +20,7 @@ try {
   console.log(`ID: ${ex.id}`);
   console.log(`Name: ${ex.name}`);
   console.log(`File: ${ex.fileName}  (${ex.pageCount ?? "?"} pages, ${(ex.fileSize / 1024 / 1024).toFixed(2)} MB)`);
-  console.log(`Provider: ${ex.provider}`);
-  console.log(`Status: ${ex.status}${ex.verified ? " (verified)" : ""}`);
+  console.log(`Status: ${ex.status}${ex.finalized ? " (finalized)" : ""}`);
   console.log(`Created: ${ex.createdAt.toISOString()}`);
   console.log(`Items: ${ex.items.length}`);
   console.log("");
