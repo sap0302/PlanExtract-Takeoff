@@ -85,11 +85,11 @@ export default function ChangePasswordPage() {
     <Card>
       <CardHeader className="text-center space-y-3">
         <div className="flex justify-center">
-          <Image src="/steppe-stone-logo.svg" alt="Steppe & Stone" width={56} height={56} className="dark:invert" />
+          <Image src="/logo.svg" alt="PlanExtract Pro" width={56} height={56} className="dark:invert" />
         </div>
         <div>
           <CardTitle className="text-2xl">Set Your Password</CardTitle>
-          <p className="text-xs text-muted-foreground mt-0.5">PlanExtract Pro by Steppe &amp; Stone</p>
+          <p className="text-xs text-muted-foreground mt-0.5">PlanExtract Pro</p>
         </div>
         <CardDescription>
           Please set a new password to continue

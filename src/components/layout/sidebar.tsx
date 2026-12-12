@@ -41,10 +41,10 @@ export function Sidebar() {
     <aside className="hidden w-64 flex-col border-r bg-card md:flex">
       <div className="p-6">
         <Link href="/dashboard" className="flex items-center gap-3">
-          <Image src="/steppe-stone-logo.svg" alt="Steppe & Stone" width={36} height={36} className="dark:invert" />
+          <Image src="/logo.svg" alt="PlanExtract Pro" width={36} height={36} className="dark:invert" />
           <div className="flex flex-col">
             <span className="text-base font-semibold leading-tight">PlanExtract Pro</span>
-            <span className="text-[10px] text-muted-foreground leading-tight">by Steppe &amp; Stone</span>
+            <span className="text-[10px] text-muted-foreground leading-tight">Quantity takeoff</span>
           </div>
         </Link>
       </div>
@@ -91,7 +91,7 @@ export function Sidebar() {
           Sign out
         </Button>
         <p className="text-[10px] text-muted-foreground/60 text-center px-2">
-          &copy; 2025&ndash;2026 Serdar Piriyev. Built for Steppe &amp; Stone.
+          &copy; 2025&ndash;2026 Serdar Piriyev.
         </p>
       </div>
     </aside>

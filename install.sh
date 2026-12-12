@@ -3,7 +3,6 @@ cd "$(dirname "$0")"
 
 echo "============================================"
 echo "  PlanExtract Pro - Desktop Installation"
-echo "  by Steppe & Stone LLC"
 echo "============================================"
 echo ""
 

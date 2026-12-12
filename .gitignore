@@ -56,7 +56,7 @@ prisma/dev.db-journal
 # Dev scripts
 inspect-db.mjs
 
-# Private working notes and real takeoff data (use references.example.json)
+# Private working notes and real takeoff data
 SESSION_NOTES.md
 references.json
 docs/

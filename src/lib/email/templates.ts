@@ -49,7 +49,7 @@ function layout(params: {
       </tr>
       <tr>
         <td style="padding-top:24px;font-size:11px;color:#a1a1aa;text-align:center;">
-          &copy; 2025&ndash;2026 Serdar Piriyev. Built for Steppe &amp; Stone.
+          &copy; 2025&ndash;2026 Serdar Piriyev.
         </td>
       </tr>
     </table>
@@ -81,7 +81,7 @@ export function accountApprovedEmail(params: {
     "",
     `This link expires in ${ttlDays} days. Once confirmed, sign in with ${params.email} and the password you chose when you requested access.`,
     "",
-    "— Steppe & Stone",
+    "— PlanExtract Pro",
   ].join("\n");
 
   const html = layout({
@@ -125,7 +125,7 @@ export function verificationResendEmail(params: {
     "",
     `This link expires in ${ttlDays} days and replaces any earlier one.`,
     "",
-    "— Steppe & Stone",
+    "— PlanExtract Pro",
   ].join("\n");
 
   const html = layout({

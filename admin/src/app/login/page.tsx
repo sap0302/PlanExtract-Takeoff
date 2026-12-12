@@ -11,7 +11,7 @@ export default async function LoginPage() {
         <LoginForm configError={adminConfigError()} />
       </div>
       <p className="mt-6 text-[11px] text-muted-foreground/60">
-        &copy; 2025&ndash;2026 Serdar Piriyev. Built for Steppe &amp; Stone.
+        &copy; 2025&ndash;2026 Serdar Piriyev.
       </p>
     </div>
   );

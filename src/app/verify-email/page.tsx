@@ -31,8 +31,8 @@ export default async function VerifyEmailPage({
           <CardHeader className="text-center space-y-3">
             <div className="flex justify-center">
               <Image
-                src="/steppe-stone-logo.svg"
-                alt="Steppe &amp; Stone"
+                src="/logo.svg"
+                alt="PlanExtract Pro"
                 width={56}
                 height={56}
                 className="dark:invert"
@@ -84,7 +84,7 @@ export default async function VerifyEmailPage({
         </Card>
       </div>
       <p className="mt-6 text-[11px] text-muted-foreground/60">
-        &copy; 2025&ndash;2026 Serdar Piriyev. Built for Steppe &amp; Stone.
+        &copy; 2025&ndash;2026 Serdar Piriyev.
       </p>
     </div>
   );

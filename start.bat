@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
 echo ============================================
-echo   PlanExtract Pro by Steppe ^& Stone LLC
+echo   PlanExtract Pro
 echo ============================================
 echo.
 

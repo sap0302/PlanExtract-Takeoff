@@ -72,7 +72,7 @@ export function SignupRequestForm() {
       <Card>
         <CardHeader className="text-center space-y-3">
           <div className="flex justify-center">
-            <Image src="/steppe-stone-logo.svg" alt="Steppe & Stone" width={64} height={64} className="dark:invert" />
+            <Image src="/logo.svg" alt="PlanExtract Pro" width={64} height={64} className="dark:invert" />
           </div>
           <CardTitle className="text-2xl">Request submitted</CardTitle>
           <CardDescription>
@@ -93,11 +93,11 @@ export function SignupRequestForm() {
     <Card>
       <CardHeader className="text-center space-y-3">
         <div className="flex justify-center">
-          <Image src="/steppe-stone-logo.svg" alt="Steppe & Stone" width={64} height={64} className="dark:invert" />
+          <Image src="/logo.svg" alt="PlanExtract Pro" width={64} height={64} className="dark:invert" />
         </div>
         <div>
           <CardTitle className="text-2xl">Request access</CardTitle>
-          <p className="text-xs text-muted-foreground mt-0.5">by Steppe &amp; Stone</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Quantity takeoff for utility plans</p>
         </div>
         <CardDescription>
           Choose your credentials below. An administrator approves each account

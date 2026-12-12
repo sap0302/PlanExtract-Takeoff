@@ -23,10 +23,10 @@ export function Header() {
     <header className="border-b bg-card md:hidden">
       <div className="flex items-center justify-between p-4">
         <Link href="/dashboard" className="flex items-center gap-2">
-          <Image src="/steppe-stone-logo.svg" alt="Steppe & Stone" width={32} height={32} className="dark:invert" />
+          <Image src="/logo.svg" alt="PlanExtract Pro" width={32} height={32} className="dark:invert" />
           <div className="flex flex-col">
             <span className="font-semibold text-sm leading-tight">PlanExtract Pro</span>
-            <span className="text-[9px] text-muted-foreground leading-tight">by Steppe &amp; Stone</span>
+            <span className="text-[9px] text-muted-foreground leading-tight">Quantity takeoff</span>
           </div>
         </Link>
         <Button

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Plan sheet -->
+  <rect x="14" y="12" width="72" height="62" rx="4" stroke-width="5"/>
+  <!-- Measured run with vertices -->
+  <path d="M 26 60 L 44 34 L 62 48 L 76 26" stroke-width="5"/>
+  <circle cx="26" cy="60" r="4" fill="black"/>
+  <circle cx="44" cy="34" r="4" fill="black"/>
+  <circle cx="62" cy="48" r="4" fill="black"/>
+  <circle cx="76" cy="26" r="4" fill="black"/>
+  <!-- Scale ruler -->
+  <path d="M 14 88 H 86" stroke-width="5"/>
+  <path d="M 14 82 V 94 M 32 85 V 91 M 50 82 V 94 M 68 85 V 91 M 86 82 V 94" stroke-width="4"/>
+</svg>
