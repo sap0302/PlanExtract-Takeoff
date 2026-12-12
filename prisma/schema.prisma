@@ -128,7 +128,6 @@ model Item {
 
   @@index([extractionId])
   @@index([measurementType])
-  @@index([system])
   @@index([isDemo])
 }
 

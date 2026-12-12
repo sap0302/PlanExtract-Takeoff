@@ -21,19 +21,16 @@ node --version
 echo ""
 
 # Check Node.js version is 18-22 (LTS)
-node -e "const v=parseInt(process.version.slice(1));if(v<18||v>22){console.log('WARNING: Node.js '+process.version+' detected. Please install Node.js 20 LTS from https://nodejs.org');process.exit(1)}"
+node scripts/check-node-version.mjs
 if [ $? -ne 0 ]; then
+    echo "Please install Node.js 20 LTS from https://nodejs.org"
     exit 1
 fi
 echo ""
 
 # Generate .env file with fresh secrets
 echo "[2/6] Generating configuration..."
-if [ -f .env ]; then
-    echo "   .env file already exists, skipping..."
-else
-    node -e "const c=require('crypto');const secret=c.randomBytes(32).toString('base64');const env='DATABASE_URL=\"file:./dev.db\"\nNEXTAUTH_SECRET=\"'+secret+'\"\nNEXTAUTH_URL=\"http://localhost:3000\"\nAUTH_TRUST_HOST=true\n';require('fs').writeFileSync('.env',env);console.log('   .env file created with fresh secrets')"
-fi
+node scripts/create-env.mjs
 echo ""
 
 # Install dependencies
@@ -73,7 +70,7 @@ read -p "Enter admin name (e.g. John Smith): " ADMIN_NAME
 read -p "Enter admin email: " ADMIN_EMAIL
 read -p "Enter admin password (min 8 characters): " ADMIN_PASS
 
-node -e "const{PrismaClient}=require('@prisma/client');const bcrypt=require('bcryptjs');const p=new PrismaClient();(async()=>{const hash=await bcrypt.hash('$ADMIN_PASS',12);try{const u=await p.user.create({data:{name:'$ADMIN_NAME',email:'$ADMIN_EMAIL',passwordHash:hash,role:'admin'}});console.log('Admin account created: '+u.email)}catch(e){if(e.code==='P2002'){console.log('Account already exists: $ADMIN_EMAIL')}else{throw e}}await p.\$disconnect()})()"
+ADMIN_NAME="$ADMIN_NAME" ADMIN_EMAIL="$ADMIN_EMAIL" ADMIN_PASS="$ADMIN_PASS" node scripts/create-admin.mjs
 
 echo ""
 echo "============================================"

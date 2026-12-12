@@ -498,12 +498,12 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
       header: "System",
       cell: ({ row }) => {
         const item = row.original;
-        const system = item.system;
+        const itemSystem = item.system;
 
         if (editingId === item.id) {
           return (
             <Select
-              value={editValues.system || system}
+              value={editValues.system || itemSystem}
               onValueChange={(val) =>
                 setEditValues((prev) => ({ ...prev, system: val }))
               }
@@ -524,10 +524,10 @@ export function InventoryTabs({ items, extractionId }: InventoryTabsProps) {
         return (
           <span
             className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-              systemColors[system] || "bg-gray-100 text-gray-800"
+              systemColors[itemSystem] || "bg-gray-100 text-gray-800"
             }`}
           >
-            {systemLabels[system] || system}
+            {systemLabels[itemSystem] || itemSystem}
           </span>
         );
       },

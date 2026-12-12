@@ -21,11 +21,7 @@ if %ERRORLEVEL% neq 0 (
 
 :: Generate .env file with fresh secrets
 echo [2/5] Generating configuration...
-if exist .env (
-    echo    .env file already exists, skipping...
-) else (
-    node -e "const c=require('crypto');const secret=c.randomBytes(32).toString('base64');const env='DATABASE_URL=\"file:./dev.db\"\nNEXTAUTH_SECRET=\"'+secret+'\"\nNEXTAUTH_URL=\"http://localhost:3000\"\nAUTH_TRUST_HOST=true\n';require('fs').writeFileSync('.env',env);console.log('   .env file created with fresh secrets')"
-)
+node scripts\create-env.mjs
 echo.
 
 :: Fix Prisma junction point issue on Windows
@@ -78,7 +74,7 @@ set /p ADMIN_NAME="Enter admin name (e.g. John Smith): "
 set /p ADMIN_EMAIL="Enter admin email: "
 set /p ADMIN_PASS="Enter admin password (min 8 characters): "
 
-node -e "const{PrismaClient}=require('@prisma/client');const bcrypt=require('bcryptjs');const p=new PrismaClient();(async()=>{const hash=await bcrypt.hash('%ADMIN_PASS%',12);try{const u=await p.user.create({data:{name:'%ADMIN_NAME%',email:'%ADMIN_EMAIL%',passwordHash:hash,role:'admin'}});console.log('Admin account created: '+u.email)}catch(e){if(e.code==='P2002'){console.log('Account already exists: %ADMIN_EMAIL%')}else{throw e}}await p.$disconnect()})()"
+node scripts\create-admin.mjs
 
 echo.
 echo ============================================
