@@ -19,27 +19,20 @@ sessions with the estimators using it day to day.
 - [ ] **Per-project export of markups** as a marked-up PDF, matching the
       quantity report.
 
-## Extraction
-
-- [ ] Add newer provider models and make the model selectable per extraction.
-- [ ] Capture station numbers and depths as structured fields, not only in
-      evidence text.
-- [ ] Separate water / storm / sewer sheets automatically before extraction so
-      each chunk gets a system-specific prompt.
-- [ ] Confidence calibration: compare AI quantities with manual measurements
-      taken on the same extraction and surface items that drift most.
-
 ## Platform
 
 - [ ] Move from SQLite to Postgres and store PDFs outside the database.
-- [ ] Background job queue for long extractions (currently runs inside the
-      request).
-- [ ] Automated tests for aggregation/de-duplication, scale math and the
-      email verification flow. There are none today beyond type checking.
+- [ ] Automated tests for scale math, measurement totals, the completeness
+      audit and the email verification flow. There are none today beyond type
+      checking.
 - [ ] CI: typecheck, lint and build on every push.
 - [ ] Audit log for admin actions.
 
 ## Docs
 
 - [ ] Screenshots and a short walkthrough video in the README.
-- [ ] A guide for writing reference examples.
+
+## Not planned here
+
+- AI extraction. It was removed from this repository; the takeoff is measured
+  by hand.
